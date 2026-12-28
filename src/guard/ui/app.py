@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
-
 import streamlit as st
 
 from guard import actions, readapi
@@ -13,7 +11,7 @@ with ui.page("Status", needs_database=False) as ctx:
     if ctx.conn is None:
         st.info(ui.NO_RUNS)
         st.stop()
-    view = readapi.status_view(ctx.conn, ctx.cfg, datetime.now(UTC))
+    view = readapi.status_view(ctx.conn, ctx.cfg, ui.utcnow())
     if view.alert_problem:
         st.error(
             f"Alerts are not reaching you ({view.alert_problem}). Nothing will be pushed to your "

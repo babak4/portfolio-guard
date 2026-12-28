@@ -138,6 +138,7 @@ def test_dockerfile_copies_no_secrets_and_runs_non_root() -> None:
     assert users[-1] not in {"root", "0"}
     assert "--locked" in (ROOT / "Dockerfile").read_text("utf-8")
     assert "--extra dashboard" in (ROOT / "Dockerfile").read_text("utf-8")
+    assert "--extra market" in (ROOT / "Dockerfile").read_text("utf-8")
 
 
 def test_no_tracked_file_matches_secret_patterns() -> None:
@@ -158,10 +159,26 @@ def test_no_tracked_file_matches_secret_patterns() -> None:
 
 
 def test_ops_scripts_are_valid_bash_and_executable() -> None:
-    for script in ("portscan.sh", "restore_drill.sh"):
+    for script in ("portscan.sh", "restore_drill.sh", "backup_offhost.sh"):
         path = ROOT / "ops" / script
         assert path.stat().st_mode & 0o100, f"{script} is not executable"
         subprocess.run(["bash", "-n", str(path)], check=True)
+
+
+def test_oci_compose_override_uses_ghcr_persistent_volume_and_log_rotation() -> None:
+    oci_compose = yaml.safe_load((ROOT / "docker-compose.oci.yml").read_text("utf-8"))
+    for name in ("worker", "dashboard"):
+        svc = oci_compose["services"][name]
+        assert str(svc.get("image", "")).startswith("ghcr.io/"), name
+        assert "ports" not in svc, name
+        assert "env_file" not in svc, name
+        assert "environment" not in svc, name
+        logging_cfg = svc.get("logging", {})
+        assert logging_cfg.get("driver") == "json-file", name
+        assert logging_cfg.get("options", {}).get("max-size"), name
+        assert logging_cfg.get("options", {}).get("max-file"), name
+    vol = oci_compose["volumes"]["guard-data"]
+    assert vol["driver_opts"]["device"] == "/srv/guard/data"
 
 
 def test_runbooks_mark_commands_unverified() -> None:

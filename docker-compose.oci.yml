@@ -1,0 +1,23 @@
+# Production Compose override for the OCI Ampere ARM64 host.
+# Usage: GUARD_IMAGE_TAG=sha-<short> docker compose -f docker-compose.yml -f docker-compose.oci.yml up -d
+x-oci-logging: &oci-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  worker:
+    image: ghcr.io/babak4/portfolio-guard:${GUARD_IMAGE_TAG:-latest}
+    logging: *oci-logging
+  dashboard:
+    image: ghcr.io/babak4/portfolio-guard:${GUARD_IMAGE_TAG:-latest}
+    logging: *oci-logging
+
+volumes:
+  guard-data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /srv/guard/data
