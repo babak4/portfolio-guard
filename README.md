@@ -39,7 +39,7 @@ the drawdown cap, the signal thresholds and the GIA policy.
 
 ## Setup
 
-Requires [uv](https://docs.astral.sh/uv/) and Python 3.14 (uv installs it from `.python-version`).
+Requires [uv](https://docs.astral.sh/uv/) and Python 3.15 (uv installs it from `.python-version`).
 
 ```bash
 make setup      # uv sync --extra dashboard

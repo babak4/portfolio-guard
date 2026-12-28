@@ -1,4 +1,4 @@
-.PHONY: help setup hooks test lint typecheck check snapshot backtest-quick backtest weekly daily worker pause resume status backup restore-drill docker-build dashboard
+.PHONY: help setup hooks test lint typecheck check snapshot backtest-quick backtest weekly daily worker pause resume status backup restore-drill docker-build docker-build-arm64 dashboard
 
 help:  ## Show available targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -55,6 +55,9 @@ restore-drill:  ## Restore the latest backup into a temp dir, check it and run s
 
 docker-build:  ## Build the image (unverified: Docker was not available when this was written)
 	docker build -t portfolio-guard .
+
+docker-build-arm64:  ## Build the linux/arm64 image for OCI Ampere
+	docker buildx build --platform linux/arm64 --load -t portfolio-guard:arm64 .
 
 test-alert:  ## Send a test message through the real alert channels (needs the Telegram/ntfy secrets)
 	uv run python -m guard.worker test-alert
